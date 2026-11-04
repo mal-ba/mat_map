@@ -1,0 +1,29 @@
+name: Supabase Keep Alive
+
+# Supabase 무료 플랜은 7일 동안 요청이 없으면 프로젝트가 일시정지(pause)됨.
+# 3일마다 DB에 가벼운 조회를 한 번 보내서 계속 "활성" 상태로 유지.
+on:
+  schedule:
+    - cron: '0 0 */3 * *'   # 3일마다 UTC 00:00 = 한국시간(KST) 오전 9시
+  workflow_dispatch: {}      # Actions 탭에서 수동 실행 가능
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Query Supabase
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY || secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_KEY" ]; then
+            echo "SUPABASE_URL / SUPABASE_SERVICE_KEY 시크릿이 설정되지 않았습니다." >&2
+            exit 1
+          fi
+          status=$(curl -sS -o /tmp/resp.json -w '%{http_code}' \
+            "$SUPABASE_URL/rest/v1/places?select=id&limit=1" \
+            -H "apikey: $SUPABASE_KEY" \
+            -H "Authorization: Bearer $SUPABASE_KEY")
+          echo "HTTP $status"
+          cat /tmp/resp.json; echo
+          [ "$status" -lt 400 ]
