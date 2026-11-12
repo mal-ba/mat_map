@@ -3,7 +3,7 @@ const { fetchNaverPlaceDetail, fetchNaverReviewsAndPhotos, findNaverPlaceId } = 
 
 // 이미 등록된 가게 하나의 네이버 평점/리뷰/사진을 다시 가져와서 채워 넣는다
 // (naver_place_id가 없으면 이름+좌표로 네이버 재검색부터 시도)
-// places.js(수동 관리자 버튼)와 scripts/refreshNaverContent.js(자동 스케줄러)가 공용으로 사용
+// places.js(관리자 수동 갱신 버튼)에서 사용
 async function refreshNaverContentForPlace(place) {
   let naverPlaceId = place.naver_place_id;
   if (!naverPlaceId) {
